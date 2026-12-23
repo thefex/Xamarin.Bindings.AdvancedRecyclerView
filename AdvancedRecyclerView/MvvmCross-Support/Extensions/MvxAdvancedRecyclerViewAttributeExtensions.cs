@@ -106,7 +106,7 @@ namespace MvvmCross.AdvancedRecyclerView.Extensions
         {
             var groupedDataConverterClassName = attributes.GroupedDataConverterClassName;
             var type = Type.GetType(groupedDataConverterClassName);
-            Mvx.IoCProvider.TryResolve(out ILogger logger);
+            var logger = MvxAdvancedRecyclerViewLog.TryGetLogger();
 
             if (type == null)
             {
@@ -137,7 +137,7 @@ namespace MvvmCross.AdvancedRecyclerView.Extensions
         public static IMvxTemplateSelector BuildItemTemplateSelector(MvxAdvancedRecyclerViewAttributes templateSelectorAttributes)
         {
             var type = Type.GetType(templateSelectorAttributes.TemplateSelectorClassName);
-            Mvx.IoCProvider.TryResolve(out ILogger logger);
+            var logger = MvxAdvancedRecyclerViewLog.TryGetLogger();
 
             if (type == null && templateSelectorAttributes.ItemTemplateLayoutId == 0)
             {
@@ -185,7 +185,7 @@ namespace MvvmCross.AdvancedRecyclerView.Extensions
         {
             var groupExpandControllerClassName = attributes.GroupExpandControllerClassName;
             var type = Type.GetType(groupExpandControllerClassName);
-            Mvx.IoCProvider.TryResolve(out ILogger logger);
+            var logger = MvxAdvancedRecyclerViewLog.TryGetLogger();
 
             if (type == null)
             {
@@ -216,7 +216,7 @@ namespace MvvmCross.AdvancedRecyclerView.Extensions
         public static MvxSwipeableTemplate BuildSwipeableTemplate(MvxAdvancedRecyclerViewAttributes templateSelectorAttributes)
         {
             var type = Type.GetType(templateSelectorAttributes.SwipeableTemplateClassName);
-            Mvx.IoCProvider.TryResolve(out ILogger logger);
+            var logger = MvxAdvancedRecyclerViewLog.TryGetLogger();
 
 			if (type == null)
 			{
@@ -249,7 +249,7 @@ namespace MvvmCross.AdvancedRecyclerView.Extensions
         public static MvxSwipeableTemplate BuildGroupSwipeableTemplate(MvxAdvancedRecyclerViewAttributes templateSelectorAttributes)
         {
             var type = Type.GetType(templateSelectorAttributes.GroupSwipeableTemplateClassName);
-            Mvx.IoCProvider.TryResolve(out ILogger logger);
+            var logger = MvxAdvancedRecyclerViewLog.TryGetLogger();
 
             if (type == null)
             {
@@ -281,7 +281,7 @@ namespace MvvmCross.AdvancedRecyclerView.Extensions
         public static MvxSwipeableTemplate BuildGroupChildSwipeableTemplate(MvxAdvancedRecyclerViewAttributes templateSelectorAttributes)
         {
             var type = Type.GetType(templateSelectorAttributes.ChildSwipeableTemplateClassName);
-            Mvx.IoCProvider.TryResolve(out ILogger logger);
+            var logger = MvxAdvancedRecyclerViewLog.TryGetLogger();
 
             if (type == null)
             {
@@ -314,7 +314,7 @@ namespace MvvmCross.AdvancedRecyclerView.Extensions
 
         public static IMvxItemUniqueIdProvider BuildUniqueItemIdProvider(MvxAdvancedRecyclerViewAttributes templateSelectorAttributes){
             var type = Type.GetType(templateSelectorAttributes.UniqueItemIdProviderClassName);
-            Mvx.IoCProvider.TryResolve(out ILogger logger);
+            var logger = MvxAdvancedRecyclerViewLog.TryGetLogger();
 
 			if (type == null)
 			{
