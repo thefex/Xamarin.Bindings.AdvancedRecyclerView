@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0-android</TargetFramework>
-    <SupportedOSPlatformVersion>23</SupportedOSPlatformVersion>
+    <TargetFramework>net11.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
     <OutputType>Exe</OutputType>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -11,11 +11,15 @@
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
   </PropertyGroup>
 
+  <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+    <PublishTrimmed>true</PublishTrimmed>
+    <AndroidLinkTool>r8</AndroidLinkTool>
+  </PropertyGroup>
+
   <ItemGroup>
-    <PackageReference Include="MvvmCross" Version="10.1.2" />
-    <PackageReference Include="MvvmCross.DroidX.RecyclerView" Version="10.1.2" />
-    <PackageReference Include="MvvmCross.Plugin.Color" Version="10.1.2" />
-    <PackageReference Include="Xamarin.Google.Android.Material" Version="1.12.0.5" />
+    <PackageReference Include="MvvmCross" Version="11.0.0" />
+    <PackageReference Include="MvvmCross.DroidX.RecyclerView" Version="11.0.0" />
+    <PackageReference Include="Xamarin.Google.Android.Material" Version="1.14.0.6" />
   </ItemGroup>
 
   <ItemGroup>

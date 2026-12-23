@@ -1,8 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0-android</TargetFramework>
-    <SupportedOSPlatformVersion>21</SupportedOSPlatformVersion>
-    <TargetPlatformVersion>36.0</TargetPlatformVersion>
+    <TargetFramework>net11.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <TargetPlatformVersion>37.0</TargetPlatformVersion>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform> 
     <OutputType>Library</OutputType>
@@ -13,7 +13,7 @@
 
     <!-- NuGet package metadata -->
     <PackageId>Xamarin.Bindings.AdvancedRecyclerView</PackageId>
-    <Version>1.4.0</Version>
+    <Version>3.1.4</Version>
     <Authors>thefex</Authors>
     <Description>.NET Android binding library for the AdvancedRecyclerView library (https://github.com/h6ah4i/android-advancedrecyclerview). Provides drag &amp; drop, swipe-to-dismiss, expandable/grouped lists, and header/footer support for AndroidX RecyclerView.</Description>
     <PackageTags>android;recyclerview;advancedrecyclerview;xamarin;dotnet;bindings;androidx;drag-drop;swipe</PackageTags>
@@ -45,6 +45,6 @@
   </PropertyGroup> 
   
   <ItemGroup>
-    <PackageReference Include="Xamarin.AndroidX.RecyclerView" Version="1.4.0.5" />
+    <PackageReference Include="Xamarin.AndroidX.RecyclerView" Version="1.4.0.6" />
   </ItemGroup>
 </Project>

@@ -10,12 +10,20 @@
 
 | Package | Versioning scheme |
 |---|---|
-| `Xamarin.Bindings.AdvancedRecyclerView` | Follows the **AdvancedRecyclerView** native Android library version (e.g. `1.4.0` tracks `androidx.recyclerview:recyclerview:1.4.0`) |
+| `Xamarin.Bindings.AdvancedRecyclerView` | `<major revision>.<androidx.recyclerview version>`: `3.1.4` is major revision 3, built for `androidx.recyclerview:recyclerview:1.4.0`. The major revision goes up when the target framework changes in a breaking way. Never publish a plain `1.4.x`: it sorts below the `2.x` packages already on nuget.org |
 | `MvvmCross.AdvancedRecyclerView` | Follows the **MvvmCross** version it is built against, with optional revision suffix when needed (e.g. `10.1.2.1`) |
 
 # *Changelog*
 
 ## MvvmCross.AdvancedRecyclerView
+
+### v 11.0.0
+
+- Migrated to net11.0-android (SDK 37), minimum Android API 24 (was 21)
+- Updated to MvvmCross 11.0.0 and Xamarin.AndroidX.RecyclerView 1.4.0.6
+- Depends on Xamarin.Bindings.AdvancedRecyclerView 3.1.4
+- Log messages go to the `ILoggerFactory` of the running `MvxHost` (category `MvvmCross.AdvancedRecyclerView`). When no host has started, they are skipped
+- No changes to the public API or to the `Mvx*` layout attributes
 
 ### v 10.1.2.1
 
@@ -29,6 +37,17 @@
 - **Versioning change**: package version now tracks MvvmCross version directly
 
 ## Xamarin.Bindings.AdvancedRecyclerView
+
+### v 3.1.4
+
+- Migrated to net11.0-android (SDK 37), minimum Android API 24 (was 21)
+- Updated to Xamarin.AndroidX.RecyclerView 1.4.0.6
+- The native AAR is the same as in 2.1.4
+- **Versioning change**: back to `<major revision>.<androidx.recyclerview version>`
+
+### v 2.1.4
+
+- Same content as 1.4.0, published again under a version higher than 2.1.3.1
 
 ### v 1.4.0
 

@@ -123,7 +123,7 @@ namespace MvvmCross.AdvancedRecyclerView.Adapters.Expandable
             }
             catch (Exception exception)
             {
-                Mvx.IoCProvider.TryResolve(out ILogger logger);
+                var logger = MvxAdvancedRecyclerViewLog.TryGetLogger();
                 logger?.Log(LogLevel.Warning, "Exception masked during Adapter RealNotifyDataSetChanged {ExceptionMessage}. Are you trying to update your collection from a background task? See http://goo.gl/0nW0L6", exception.Message);
             }
         }
