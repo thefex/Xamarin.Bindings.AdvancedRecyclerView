@@ -13,7 +13,7 @@
 
     <!-- NuGet package metadata -->
     <PackageId>Xamarin.Bindings.AdvancedRecyclerView</PackageId>
-    <Version>3.1.4</Version>
+    <Version>3.1.5</Version>
     <Authors>thefex</Authors>
     <Description>.NET Android binding library for the AdvancedRecyclerView library (https://github.com/h6ah4i/android-advancedrecyclerview). Provides drag &amp; drop, swipe-to-dismiss, expandable/grouped lists, and header/footer support for AndroidX RecyclerView.</Description>
     <PackageTags>android;recyclerview;advancedrecyclerview;xamarin;dotnet;bindings;androidx;drag-drop;swipe</PackageTags>
