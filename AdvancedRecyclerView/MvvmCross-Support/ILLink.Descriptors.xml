@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Embedded in the assembly, so the trimmer and NativeAOT read it in every app that uses the package.
+  These types are named only in layouts (<mvvmcross.advancedrecyclerview...> and MvxBind), where the trimmer
+  can't see them. Without this file a trimmed app builds without a warning, and its lists are missing.
+-->
+<linker>
+  <assembly fullname="MvvmCross.AdvancedRecyclerView">
+    <type fullname="MvvmCross.AdvancedRecyclerView.MvxAdvancedRecyclerView" preserve="all" />
+    <type fullname="MvvmCross.AdvancedRecyclerView.MvxAdvancedExpandableRecyclerView" preserve="all" />
+    <type fullname="MvvmCross.AdvancedRecyclerView.MvxAdvancedNonExpandableRecyclerView" preserve="all" />
+    <type fullname="MvvmCross.AdvancedRecyclerView.Adapters.MvxHeaderFooterWrapperAdapter" preserve="all" />
+    <type fullname="MvvmCross.AdvancedRecyclerView.Adapters.Expandable.MvxExpandableItemAdapter" preserve="all" />
+    <type fullname="MvvmCross.AdvancedRecyclerView.Adapters.NonExpandable.MvxNonExpandableAdapter" preserve="all" />
+    <!-- The data context of a group layout: "Text Key" -->
+    <type fullname="MvvmCross.AdvancedRecyclerView.Data.MvxGroupedData" preserve="all" />
+  </assembly>
+</linker>

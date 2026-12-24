@@ -13,9 +13,12 @@
     <AndroidResgenFile>Resources\Resource.Designer.cs</AndroidResgenFile>
     <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
 
+    <!-- Also sets IsTrimmable and turns the trim and AOT analyzers on -->
+    <IsAotCompatible>true</IsAotCompatible>
+
     <!-- NuGet package metadata -->
     <PackageId>MvvmCross.AdvancedRecyclerView</PackageId>
-    <Version>11.0.0.1</Version>
+    <Version>11.0.0.2</Version>
     <Authors>thefex</Authors>
     <Description>MvvmCross DataBinding support for the AdvancedRecyclerView library. Provides expandable/grouped lists, swipe-to-dismiss, and header/footer support with full MvvmCross data binding integration for .NET Android.</Description>
     <PackageTags>android;mvvmcross;recyclerview;advancedrecyclerview;xamarin;dotnet;expandable;swipe;grouping</PackageTags>
@@ -48,6 +51,9 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
    
+  <ItemGroup>
+    <EmbeddedResource Include="ILLink.Descriptors.xml" LogicalName="ILLink.Descriptors.xml" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Bindings\Xamarin.Bindings.AdvancedRecyclerView.csproj" />
   </ItemGroup>

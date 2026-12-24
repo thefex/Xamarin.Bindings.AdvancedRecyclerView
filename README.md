@@ -17,6 +17,13 @@
 
 ## MvvmCross.AdvancedRecyclerView
 
+### v 11.0.0.2
+
+- The package is trimmable and NativeAOT compatible, and reports no trim or AOT warnings
+- New `MvxAdvancedRecyclerViewTypeRegistry`: register the classes that your strings name, so trimming and NativeAOT keep them (see *Trimming and NativeAOT*). Optional: classes that are not registered are found the same way as before
+- When a class can't be found or created, the error names the class, the layout attribute and the fix
+- Depends on Xamarin.Bindings.AdvancedRecyclerView 3.1.6
+
 ### v 11.0.0.1
 
 - Depends on Xamarin.Bindings.AdvancedRecyclerView 3.1.5, which fixes expandable lists under NativeAOT
@@ -41,6 +48,10 @@
 - **Versioning change**: package version now tracks MvvmCross version directly
 
 ## Xamarin.Bindings.AdvancedRecyclerView
+
+### v 3.1.6
+
+- The package is trimmable and NativeAOT compatible. No changes to the API
 
 ### v 3.1.5
 
@@ -579,6 +590,32 @@ public class ContactOperationChildSwipeableTemplate : MvxSwipeableTemplate
 }
 ```
 For more, please download repo and check two samples (one of this uses RX/DynamicData for grouping).
+
+# XI. Trimming and NativeAOT
+
+Layouts name your template selectors, data converters, expand controllers, unique id providers and swipeable templates in strings:
+
+```xml
+<string name="person_grouped_data_converter">Sample.PeopleGroupedDataConverter, Sample</string>
+```
+
+The trimmer and NativeAOT can't see those names, so they may remove the classes. Register the classes once, before the first layout is inflated, for example in `Application.OnCreate`. The layouts and strings stay the same:
+
+```cs
+MvxAdvancedRecyclerViewTypeRegistry.Register<PeopleGroupedDataConverter>();
+MvxAdvancedRecyclerViewTypeRegistry.Register<PeopleTemplateSelector>();
+```
+
+If the class has no public parameterless constructor, register a factory under the name that the layout uses:
+
+```cs
+MvxAdvancedRecyclerViewTypeRegistry.Register(
+    "Sample.PersonUniqueIdProvider, Sample", () => new PersonUniqueIdProvider(database));
+```
+
+- Registered classes are looked up first and created without reflection. Other names are still resolved with `Type.GetType`, so existing apps don't have to change anything. If you already keep your classes another way, such as a linker file or `[DynamicDependency]`, that works too.
+- When a class is missing, the exception names it. The exception to this is a list that also has `MvxItemTemplate`: it logs a warning and uses that layout instead of the missing `MvxTemplateSelector`.
+- The classes of this library that layouts name, and the properties you bind with `MvxBind` on its lists, are kept for you. The properties of your own view models are not: keep them as MvvmCross requires.
 
 # *LICENSE*
 This library is licensed under the Apache Software License, Version 2.0.

@@ -67,7 +67,7 @@ namespace MvvmCross.AdvancedRecyclerView.Extensions
             }
 
             if (string.IsNullOrEmpty(templateSelectorClassName))
-                templateSelectorClassName = typeof(MvxDefaultTemplateSelector).FullName;
+                templateSelectorClassName = DefaultTemplateSelectorClassName;
             if (string.IsNullOrEmpty(groupExpandControllerClassName))
                 groupExpandControllerClassName = typeof(DefaultMvxGroupExpandController).FullName;
 
@@ -103,246 +103,68 @@ namespace MvvmCross.AdvancedRecyclerView.Extensions
             => !string.IsNullOrEmpty(attributes.ChildSwipeableTemplateClassName);
 
         public static MvxExpandableDataConverter BuildMvxGroupedDataConverter(MvxAdvancedRecyclerViewAttributes attributes)
+            => Create<MvxExpandableDataConverter>(attributes.GroupedDataConverterClassName, "MvxGroupedDataConverter");
+
+        public static MvxGroupExpandController BuildGroupExpandController(MvxAdvancedRecyclerViewAttributes attributes)
+            => Create<MvxGroupExpandController>(attributes.GroupExpandControllerClassName, "MvxGroupExpandController");
+
+        public static MvxSwipeableTemplate BuildSwipeableTemplate(MvxAdvancedRecyclerViewAttributes attributes)
+            => Create<MvxSwipeableTemplate>(attributes.SwipeableTemplateClassName, "MvxSwipeableTemplate");
+
+        public static MvxSwipeableTemplate BuildGroupSwipeableTemplate(MvxAdvancedRecyclerViewAttributes attributes)
+            => Create<MvxSwipeableTemplate>(attributes.GroupSwipeableTemplateClassName, "MvxGroupSwipeableTemplate");
+
+        public static MvxSwipeableTemplate BuildGroupChildSwipeableTemplate(MvxAdvancedRecyclerViewAttributes attributes)
+            => Create<MvxSwipeableTemplate>(attributes.ChildSwipeableTemplateClassName, "MvxChildSwipeableTemplate");
+
+        public static IMvxItemUniqueIdProvider BuildUniqueItemIdProvider(MvxAdvancedRecyclerViewAttributes attributes)
+            => Create<IMvxItemUniqueIdProvider>(attributes.UniqueItemIdProviderClassName, "MvxUniqueItemIdProvider");
+
+        public static IMvxTemplateSelector BuildItemTemplateSelector(MvxAdvancedRecyclerViewAttributes attributes)
         {
-            var groupedDataConverterClassName = attributes.GroupedDataConverterClassName;
-            var type = Type.GetType(groupedDataConverterClassName);
-            var logger = MvxAdvancedRecyclerViewLog.TryGetLogger();
+            const string attributeName = "MvxTemplateSelector";
+            var className = attributes.TemplateSelectorClassName;
 
-            if (type == null)
+            var templateSelector = LogErrors(() => attributes.ItemTemplateLayoutId == 0
+                ? MvxAdvancedRecyclerViewTypeRegistry.Create<IMvxTemplateSelector>(className, attributeName)
+                : MvxAdvancedRecyclerViewTypeRegistry.CreateOrNull<IMvxTemplateSelector>(className, attributeName));
+
+            if (templateSelector == null)
             {
-                var message = $"Can't build Grouped Data Converter." +
-                    $"Sorry but type with class name: {groupedDataConverterClassName} does not exist." +
-                              $"Make sure you have provided full Type name: namespace + class name, AssemblyName.";
-                logger?.Log(LogLevel.Error, message);
-                throw new InvalidOperationException(message);
+                // The usual case of a list with only MvxItemTemplate. When the layout names a selector too, say that it is not used.
+                if (className != DefaultTemplateSelectorClassName)
+                    MvxAdvancedRecyclerViewLog.TryGetLogger()?.LogWarning("{Message} MvxItemTemplate is used instead.",
+                        MvxAdvancedRecyclerViewTypeRegistry.NotFoundMessage(className, attributeName));
+
+                templateSelector = new MvxDefaultHeaderFooterTemplateSelector(attributes.ItemTemplateLayoutId);
             }
 
-            if (!typeof(MvxExpandableDataConverter).IsAssignableFrom(type))
-            {
-                string message = $"Sorry but type: {type} does not implement {nameof(MvxExpandableDataConverter)} interface.";
-                logger?.Log(LogLevel.Error, message);
-                throw new InvalidOperationException(message);
-            }
+            if (templateSelector is IMvxHeaderTemplate headerTemplate)
+                headerTemplate.HeaderLayoutId = attributes.HeaderLayoutId;
 
-            if (type.IsAbstract)
-            {
-                string message = $"Sorry can not instatiate {nameof(MvxExpandableDataConverter)} as provided type: {type} is abstract/interface.";
-                logger?.Log(LogLevel.Error, message);
-                throw new InvalidOperationException(message);
-            }
-
-            return Activator.CreateInstance(type) as MvxExpandableDataConverter;
-        }
-
-        public static IMvxTemplateSelector BuildItemTemplateSelector(MvxAdvancedRecyclerViewAttributes templateSelectorAttributes)
-        {
-            var type = Type.GetType(templateSelectorAttributes.TemplateSelectorClassName);
-            var logger = MvxAdvancedRecyclerViewLog.TryGetLogger();
-
-            if (type == null && templateSelectorAttributes.ItemTemplateLayoutId == 0)
-            {
-                var message = $"Cant create template selector." +
-                    $"Sorry but type with class name: {templateSelectorAttributes.TemplateSelectorClassName} does not exist." +
-                             $"Make sure you have provided full Type name: namespace + class name, AssemblyName." +
-                              $"Example (check Example.Droid sample!): Example.Droid.Common.TemplateSelectors.MultiItemTemplateModelTemplateSelector, Example.Droid";
-                logger?.Log(LogLevel.Error, message);
-                throw new InvalidOperationException(message);
-            }
-
-            if (type != null && !typeof(IMvxTemplateSelector).IsAssignableFrom(type))
-            {
-                string message = $"Sorry but type: {type} does not implement {nameof(IMvxTemplateSelector)} interface.";
-                logger?.Log(LogLevel.Error, message);
-                throw new InvalidOperationException(message);
-            }
-
-            if (type?.IsAbstract ?? false)
-            {
-                string message = $"Sorry can not instatiate {nameof(IMvxTemplateSelector)} as provided type: {type} is abstract/interface.";
-                logger?.Log(LogLevel.Error, message);
-                throw new InvalidOperationException(message);
-            }
-
-            IMvxTemplateSelector templateSelector = null;
-            if (type != null)
-                templateSelector = Activator.CreateInstance(type) as IMvxTemplateSelector;
-            else
-                templateSelector = new MvxDefaultHeaderFooterTemplateSelector(templateSelectorAttributes.ItemTemplateLayoutId);
-            
-            var headerTemplate = templateSelector as IMvxHeaderTemplate;
-            var footerTemplate = templateSelector as IMvxFooterTemplate;
-
-            if (headerTemplate != null)
-                headerTemplate.HeaderLayoutId = templateSelectorAttributes.HeaderLayoutId;
-
-            if (footerTemplate != null)
-                footerTemplate.FooterLayoutId = templateSelectorAttributes.FooterLayoutId;
+            if (templateSelector is IMvxFooterTemplate footerTemplate)
+                footerTemplate.FooterLayoutId = attributes.FooterLayoutId;
 
             return templateSelector;
         }
 
-        public static MvxGroupExpandController BuildGroupExpandController(MvxAdvancedRecyclerViewAttributes attributes)
+        private static T Create<T>(string className, string attributeName) where T : class
+            => LogErrors(() => MvxAdvancedRecyclerViewTypeRegistry.Create<T>(className, attributeName));
+
+        private static T LogErrors<T>(Func<T> create)
         {
-            var groupExpandControllerClassName = attributes.GroupExpandControllerClassName;
-            var type = Type.GetType(groupExpandControllerClassName);
-            var logger = MvxAdvancedRecyclerViewLog.TryGetLogger();
-
-            if (type == null)
+            try
             {
-                var message = $"Can't build GroupExpandController." +
-                    $"Sorry but type with class name: {groupExpandControllerClassName} does not exist." +
-                              $"Make sure you have provided full Type name: namespace + class name, AssemblyName.";
-                logger?.Log(LogLevel.Error, message);
-                throw new InvalidOperationException(message);
+                return create();
             }
-
-            if (!typeof(MvxGroupExpandController).IsAssignableFrom(type))
+            catch (InvalidOperationException e)
             {
-                string message = $"Sorry but type: {type} does not implement {nameof(MvxGroupExpandController)} interface.";
-                logger?.Log(LogLevel.Error, message);
-                throw new InvalidOperationException(message);
+                MvxAdvancedRecyclerViewLog.TryGetLogger()?.LogError(e, "{Message}", e.Message);
+                throw;
             }
-
-            if (type.IsAbstract)
-            {
-                string message = $"Sorry can not instatiate {nameof(MvxGroupExpandController)} as provided type: {type} is abstract/interface.";
-                logger?.Log(LogLevel.Error, message);
-                throw new InvalidOperationException(message);
-            }
-
-            return Activator.CreateInstance(type) as MvxGroupExpandController;
         }
 
-        public static MvxSwipeableTemplate BuildSwipeableTemplate(MvxAdvancedRecyclerViewAttributes templateSelectorAttributes)
-        {
-            var type = Type.GetType(templateSelectorAttributes.SwipeableTemplateClassName);
-            var logger = MvxAdvancedRecyclerViewLog.TryGetLogger();
-
-			if (type == null)
-			{
-				var message = $"Can't build swipeable template." +
-                    $"Sorry but type with class name: {templateSelectorAttributes.SwipeableTemplateClassName} does not exist." +
-							 $"Make sure you have provided full Type name: namespace + class name, AssemblyName." +
-							  $"Example (check Example.Droid sample!): Example.Droid.Common.TemplateSelectors.MultiItemTemplateModelTemplateSelector, Example.Droid";
-                logger?.Log(LogLevel.Error, message);
-                throw new InvalidOperationException(message);
-			}
-
-            if (!typeof(MvxSwipeableTemplate).IsAssignableFrom(type))
-			{
-                string message = $"Sorry but type: {type} does not implement {nameof(MvxSwipeableTemplate)} interface.";
-                logger?.Log(LogLevel.Error, message);
-                throw new InvalidOperationException(message);
-			}
-
-			if (type.IsAbstract)
-			{
-                string message = $"Sorry can not instatiate {nameof(MvxSwipeableTemplate)} as provided type: {type} is abstract/interface.";
-                logger?.Log(LogLevel.Error, message);
-                throw new InvalidOperationException(message);
-			}
-
-            var swipeableTemplate = Activator.CreateInstance(type) as MvxSwipeableTemplate;
-			return swipeableTemplate;
-        }
-
-        public static MvxSwipeableTemplate BuildGroupSwipeableTemplate(MvxAdvancedRecyclerViewAttributes templateSelectorAttributes)
-        {
-            var type = Type.GetType(templateSelectorAttributes.GroupSwipeableTemplateClassName);
-            var logger = MvxAdvancedRecyclerViewLog.TryGetLogger();
-
-            if (type == null)
-            {
-                var message = $"Can't build group swipeable template." +
-                              $"Sorry but type with class name: {templateSelectorAttributes.GroupSwipeableTemplateClassName} does not exist." +
-                              $"Make sure you have provided full Type name: namespace + class name, AssemblyName." +
-                              $"Example (check Example.Droid sample!): Example.Droid.Common.TemplateSelectors.MultiItemTemplateModelTemplateSelector, Example.Droid";
-                logger?.Log(LogLevel.Error, message);
-                throw new InvalidOperationException(message);
-            }
-
-            if (!typeof(MvxSwipeableTemplate).IsAssignableFrom(type))
-            {
-                string message = $"Sorry but type: {type} does not implement {nameof(MvxSwipeableTemplate)} interface.";
-                logger?.Log(LogLevel.Error, message);
-                throw new InvalidOperationException(message);
-            }
-
-            if (type.IsAbstract)
-            {
-                string message = $"Sorry can not instatiate {nameof(MvxSwipeableTemplate)} as provided type: {type} is abstract/interface.";
-                logger?.Log(LogLevel.Error, message);
-                throw new InvalidOperationException(message);
-            }
-
-            var swipeableTemplate = Activator.CreateInstance(type) as MvxSwipeableTemplate;
-            return swipeableTemplate;        }
-        
-        public static MvxSwipeableTemplate BuildGroupChildSwipeableTemplate(MvxAdvancedRecyclerViewAttributes templateSelectorAttributes)
-        {
-            var type = Type.GetType(templateSelectorAttributes.ChildSwipeableTemplateClassName);
-            var logger = MvxAdvancedRecyclerViewLog.TryGetLogger();
-
-            if (type == null)
-            {
-                var message = $"Can't build child swipeable template." +
-                              $"Sorry but type with class name: {templateSelectorAttributes.ChildSwipeableTemplateClassName} does not exist." +
-                              $"Make sure you have provided full Type name: namespace + class name, AssemblyName." +
-                              $"Example (check Example.Droid sample!): Example.Droid.Common.TemplateSelectors.MultiItemTemplateModelTemplateSelector, Example.Droid";
-                logger?.Log(LogLevel.Error, message);
-                throw new InvalidOperationException(message);
-            }
-
-            if (!typeof(MvxSwipeableTemplate).IsAssignableFrom(type))
-            {
-                string message = $"Sorry but type: {type} does not implement {nameof(MvxSwipeableTemplate)} interface.";
-                logger?.Log(LogLevel.Error, message);
-                throw new InvalidOperationException(message);
-            }
-
-            if (type.IsAbstract)
-            {
-                string message = $"Sorry can not instatiate {nameof(MvxSwipeableTemplate)} as provided type: {type} is abstract/interface.";
-                logger?.Log(LogLevel.Error, message);
-                throw new InvalidOperationException(message);
-            }
-
-            var swipeableTemplate = Activator.CreateInstance(type) as MvxSwipeableTemplate;
-            return swipeableTemplate;
-           
-        }
-
-        public static IMvxItemUniqueIdProvider BuildUniqueItemIdProvider(MvxAdvancedRecyclerViewAttributes templateSelectorAttributes){
-            var type = Type.GetType(templateSelectorAttributes.UniqueItemIdProviderClassName);
-            var logger = MvxAdvancedRecyclerViewLog.TryGetLogger();
-
-			if (type == null)
-			{
-				var message = $"Can't build unique item id provider." +
-                    $"Sorry but type with class name: {templateSelectorAttributes.UniqueItemIdProviderClassName} does not exist." +
-							 $"Make sure you have provided full Type name: namespace + class name, AssemblyName." +
-							  $"Example (check Example.Droid sample!): Example.Droid.Common.TemplateSelectors.MultiItemTemplateModelTemplateSelector, Example.Droid";
-                logger?.Log(LogLevel.Error, message);
-                throw new InvalidOperationException(message);
-			}
-
-            if (!typeof(IMvxItemUniqueIdProvider).IsAssignableFrom(type))
-			{
-                string message = $"Sorry but type: {type} does not implement {nameof(IMvxItemUniqueIdProvider)} interface.";
-                logger?.Log(LogLevel.Error, message);
-                throw new InvalidOperationException(message);
-			}
-
-			if (type.IsAbstract)
-			{
-				string message = $"Sorry can not instatiate {nameof(IMvxItemUniqueIdProvider)} as provided type: {type} is abstract/interface.";
-                logger?.Log(LogLevel.Error, message);
-                throw new InvalidOperationException(message);
-			}
-
-            var uniqueItemIdProvider = Activator.CreateInstance(type) as IMvxItemUniqueIdProvider;
-			return uniqueItemIdProvider;
-        }
+        private static string DefaultTemplateSelectorClassName { get; } = typeof(MvxDefaultTemplateSelector).FullName;
 
         private static int[] MvxRecyclerViewGroupId { get; } = Resource.Styleable.MvxRecyclerView;
         private static int MvxRecyclerViewItemTemplateSelector { get; } = Resource.Styleable.MvxRecyclerView_MvxTemplateSelector;
