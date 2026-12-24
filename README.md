@@ -10,12 +10,16 @@
 
 | Package | Versioning scheme |
 |---|---|
-| `Xamarin.Bindings.AdvancedRecyclerView` | `<major revision>.<androidx.recyclerview version>`: `3.1.4` is major revision 3, built for `androidx.recyclerview:recyclerview:1.4.0`. The major revision goes up when the target framework changes in a breaking way. Never publish a plain `1.4.x`: it sorts below the `2.x` packages already on nuget.org |
+| `Xamarin.Bindings.AdvancedRecyclerView` | `<major revision>.<androidx.recyclerview version>`: `3.1.4` is major revision 3, built for `androidx.recyclerview:recyclerview:1.4.0`. Fixes in the binding itself raise the last number. The major revision goes up when the target framework changes in a breaking way. Never publish a plain `1.4.x`: it sorts below the `2.x` packages already on nuget.org |
 | `MvvmCross.AdvancedRecyclerView` | Follows the **MvvmCross** version it is built against, with optional revision suffix when needed (e.g. `10.1.2.1`) |
 
 # *Changelog*
 
 ## MvvmCross.AdvancedRecyclerView
+
+### v 11.0.0.1
+
+- Depends on Xamarin.Bindings.AdvancedRecyclerView 3.1.5, which fixes expandable lists under NativeAOT
 
 ### v 11.0.0
 
@@ -37,6 +41,10 @@
 - **Versioning change**: package version now tracks MvvmCross version directly
 
 ## Xamarin.Bindings.AdvancedRecyclerView
+
+### v 3.1.5
+
+- Fixed a `MissingMethodException` under NativeAOT when an expandable list creates its first row: the JNI callbacks of `AbstractExpandableItemAdapter` are now declared in that class
 
 ### v 3.1.4
 
